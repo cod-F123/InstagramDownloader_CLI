@@ -2,11 +2,12 @@ from instagrapi import Client
 from decouple import config
 import os
 from pathlib import Path
+import sys
 
 
 session_id = config("SESSIONID", default=None)
 
-DOWNLOAD_PATH = config("DOWNLOAD_PATH", default="./temp")
+DOWNLOAD_PATH = config("DOWNLOAD_PATH", default="./temp") or "./temp"
 
 DOWNLOAD_DIR = Path(DOWNLOAD_PATH).absolute()
 DOWNLOAD_DIR.mkdir(exist_ok=True)
@@ -98,7 +99,7 @@ def download_item(md_pk) -> str:
                         
                     
                     case _:
-                        print("ProductType Not Suppported")
+                        raise ValueError(f"ProductType not supported: {md.product_type}")
             case 8:
                 print("STRTING DOWNLOAD ALBUM")
                 path = f"{md.user.username}/{md.pk}"
@@ -110,7 +111,7 @@ def download_item(md_pk) -> str:
                 
             
             case _:
-                print("MediaType Not Supported")
+                raise ValueError(f"MediaType not supported: {md.media_type}")
     except Exception as e:
         print(e)
         raise ValueError("Error in Downloading\nDownload CANCELED")
@@ -138,7 +139,14 @@ def download_by_url(url:str)-> str:
     
 def main():
     
-    user_input = input("Enter a Instagram post url ( link ) : ")
+    file_args = sys.argv[1:]
+    
+    if not file_args:
+    
+        user_input = input("Enter a Instagram post url ( link ) : ").strip()
+    
+    else:
+        user_input = file_args[0].strip()
     
     if not user_input:
         print("url is required !")
@@ -148,9 +156,6 @@ def main():
     
     print(f"You can see in {downloaded_path}")
     
-    
-
 if __name__ == "__main__":
     main()
-
 

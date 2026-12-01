@@ -45,11 +45,17 @@ On first run the script logs in with the session ID and writes `INSTAGRAMsetting
 
 ## Usage
 
+Pass the link as an argument:
+
+```bash
+python downloader.py "https://www.instagram.com/reel/XXXXXXXXXXX/"
+```
+
+Or run it without arguments and enter the link when prompted:
+
 ```bash
 python downloader.py
 ```
-
-You'll be prompted for a link:
 
 ```text
 Enter a Instagram post url ( link ) : https://www.instagram.com/reel/XXXXXXXXXXX/
