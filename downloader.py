@@ -1,8 +1,20 @@
 from instagrapi import Client
 from decouple import config
+import logging
 import os
 from pathlib import Path
 import sys
+
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="[%(levelname)s] %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+for _name in ("instagrapi", "private_request", "public_request", "graphql_request"):
+    logging.getLogger(_name).setLevel(logging.WARNING)
+
+logger = logging.getLogger(__name__)
 
 
 session_id = config("SESSIONID", default=None)
@@ -45,7 +57,7 @@ def download_item(md_pk) -> str:
     
         match(md.media_type):
             case 1:
-                print("STRTING DOWNLOAD PHOTO")
+                logger.info("STRTING DOWNLOAD PHOTO")
                 path = f"{md.user.username}/{md.pk}"
                 Path(DOWNLOAD_DIR/md.user.username).mkdir( exist_ok=True)
                 path_dir = Path(DOWNLOAD_DIR/path)
@@ -53,14 +65,14 @@ def download_item(md_pk) -> str:
                 
                 cl.photo_download(md.pk, folder=path_dir)
                 
-                print("DOWNLOAD ENDED")
+                logger.info("DOWNLOAD ENDED")
                 
                 
                 
             case 2:
                 match(md.product_type):
                     case "feed":
-                        print("STRTING DOWNLOAD FEED")
+                        logger.info("STRTING DOWNLOAD FEED")
                         
                         path = f"{md.user.username}/{md.pk}"
                         Path(DOWNLOAD_DIR/md.user.username).mkdir( exist_ok=True)
@@ -69,11 +81,11 @@ def download_item(md_pk) -> str:
                         
                         cl.video_download(md.pk, folder=path_dir)
                         
-                        print("DOWNLOAD ENDED")
+                        logger.info("DOWNLOAD ENDED")
                         
                         
                     case "igtv":
-                        print("STRTING DOWNLOAD IGTV")
+                        logger.info("STRTING DOWNLOAD IGTV")
                         
                         path = f"{md.user.username}/{md.pk}"
                         Path(DOWNLOAD_DIR/md.user.username).mkdir( exist_ok=True)
@@ -82,11 +94,11 @@ def download_item(md_pk) -> str:
                         
                         cl.igtv_download(md.pk, folder=path_dir)
                         
-                        print("DOWNLOAD ENDED")
+                        logger.info("DOWNLOAD ENDED")
                         
                         
                     case "clips":
-                        print("STRTING DOWNLOAD CLIPS")
+                        logger.info("STRTING DOWNLOAD CLIPS")
                         
                         path = f"{md.user.username}/{md.pk}"
                         Path(DOWNLOAD_DIR/md.user.username).mkdir( exist_ok=True)
@@ -95,25 +107,25 @@ def download_item(md_pk) -> str:
                         
                         cl.clip_download(md.pk, folder=path_dir)
                         
-                        print("DOWNLOAD ENDED")
+                        logger.info("DOWNLOAD ENDED")
                         
                     
                     case _:
                         raise ValueError(f"ProductType not supported: {md.product_type}")
             case 8:
-                print("STRTING DOWNLOAD ALBUM")
+                logger.info("STRTING DOWNLOAD ALBUM")
                 path = f"{md.user.username}/{md.pk}"
                 Path(DOWNLOAD_DIR/md.user.username).mkdir( exist_ok=True)
                 path_dir = Path(DOWNLOAD_DIR/path)
                 path_dir.mkdir(exist_ok=True)
                 cl.album_download(md.pk, path_dir.absolute())
-                print("DOWNLOAD ENDED")
+                logger.info("DOWNLOAD ENDED")
                 
             
             case _:
                 raise ValueError(f"MediaType not supported: {md.media_type}")
     except Exception as e:
-        print(e)
+        logger.error(e)
         raise ValueError("Error in Downloading\nDownload CANCELED")
             
     return path_dir
@@ -130,7 +142,7 @@ def download_by_url(url:str)-> str:
     try:
         md_pk = cl.media_pk_from_url(url)
     except Exception as e:
-        print(e)
+        logger.error(e)
         raise ValueError("Error while get link INFO")
     
     saved_path = download_item(md_pk)
@@ -140,21 +152,26 @@ def download_by_url(url:str)-> str:
 def main():
     
     file_args = sys.argv[1:]
-    
+        
     if not file_args:
     
-        user_input = input("Enter a Instagram post url ( link ) : ").strip()
+        user_inputs = input("Enter one or more Instagram post url (seprate with ',' ): ").split(",")
     
     else:
-        user_input = file_args[0].strip()
+        user_inputs = file_args
     
-    if not user_input:
-        print("url is required !")
+    user_inputs = list(filter(lambda item:item.strip(), user_inputs))
+    
+    if not user_inputs:
+        logger.error("url is required !")
         return 
     
-    downloaded_path = download_by_url(user_input)
+    for i, link in enumerate(user_inputs):
+        downloaded_path = download_by_url(link)
+
+        logger.info("%s. You can see in %s", i, downloaded_path)
     
-    print(f"You can see in {downloaded_path}")
+    sys.exit()
     
 if __name__ == "__main__":
     main()

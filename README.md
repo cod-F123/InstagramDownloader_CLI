@@ -4,7 +4,7 @@ A small command-line tool for downloading Instagram media — photos, feed video
 
 ## Features
 
-- Download a single post from a URL (photo, video, reel, IGTV or album).
+- Download one or many posts from URLs (photo, video, reel, IGTV or album).
 - Saves each post into its own folder under `temp/<username>/<media_pk>/`.
 - Reuses a saved session (`INSTAGRAMsettings.json`) so you don't log in on every run.
 
@@ -18,8 +18,10 @@ A small command-line tool for downloading Instagram media — photos, feed video
 ```bash
 python -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install instagrapi python-decouple
+pip install -r requirements.txt
 ```
+
+Dependencies are pinned in `requirements.txt` (includes `instagrapi` and `python-decouple`).
 
 ## Configuration
 
@@ -45,27 +47,31 @@ On first run the script logs in with the session ID and writes `INSTAGRAMsetting
 
 ## Usage
 
-Pass the link as an argument:
+Pass one or more links as arguments (space-separated):
 
 ```bash
 python downloader.py "https://www.instagram.com/reel/XXXXXXXXXXX/"
+python downloader.py "https://www.instagram.com/reel/AAA/" "https://www.instagram.com/p/BBB/"
 ```
 
-Or run it without arguments and enter the link when prompted:
+Or run it without arguments and enter links when prompted, separated by commas:
 
 ```bash
 python downloader.py
 ```
 
 ```text
-Enter a Instagram post url ( link ) : https://www.instagram.com/reel/XXXXXXXXXXX/
+Enter one or more Instagram post url (seprate with ',' ): https://www.instagram.com/reel/AAA/,https://www.instagram.com/p/BBB/
 ```
 
-When it finishes it prints the folder where the media was saved:
+Each link is downloaded in order, and its saved folder is printed with an index:
 
 ```text
-You can see in /path/to/temp/<username>/<media_pk>
+0. You can see in /path/to/temp/<username>/<media_pk>
+1. You can see in /path/to/temp/<username>/<media_pk>
 ```
+
+Blank entries are ignored, so trailing commas are fine.
 
 ### Output layout
 
@@ -86,6 +92,8 @@ temp/
 
 Other media types are reported as unsupported.
 
+If one link fails, the script stops with an error and the remaining links are not processed.
+
 ## Notes & caveats
 
 - `INSTAGRAMsettings.json` and `.env` contain live credentials — never commit them. Both are already listed in `.gitignore`.
@@ -97,6 +105,7 @@ Other media types are reported as unsupported.
 ```text
 .
 ├── downloader.py            # CLI entry point and download logic
+├── requirements.txt         # Pinned Python dependencies
 ├── INSTAGRAMsettings.json   # Cached session (auto-generated, gitignored)
 ├── .env                     # SESSIONID / DOWNLOAD_PATH (gitignored)
 └── temp/                    # Downloaded media (gitignored)
