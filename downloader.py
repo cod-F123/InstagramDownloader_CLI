@@ -149,7 +149,7 @@ class InstagrtamDownloader:
         """
         
         try:
-            md_pk = cl.media_pk_from_url(url)
+            md_pk = self.cl.media_pk_from_url(url)
         except Exception as e:
             logger.error(e)
             raise ValueError("Error while get link INFO")
@@ -182,7 +182,7 @@ def main():
         downloaded_path = downloader.download(link)
 
         logger.info("%s. You can see in %s", i, downloaded_path)
-    
+        
     sys.exit()
     
 if __name__ == "__main__":
